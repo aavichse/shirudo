@@ -520,6 +520,25 @@ test_expect_success 'the bundle builds in the build container unless BUILD_CONTA
 	fi
 '
 
+test_expect_success 'make container opens a shell in the build container' '
+	root=$(cd .. && pwd) &&
+	printf "#!/bin/sh\nprintf \"%%s\\\\n\" \"\$@\"\n" >"$WORK/engine" &&
+	chmod +x "$WORK/engine" &&
+	CONTAINER="$WORK/engine" ../testing/container/run.sh -- true \
+		>"$WORK/engine-ro.out" &&
+	grep -qx "$root:$root:ro" "$WORK/engine-ro.out" &&
+	! grep -qx -- "-t" "$WORK/engine-ro.out" &&
+	CONTAINER="$WORK/engine" ../testing/container/run.sh -i -v "$root" \
+		-v "$WORK" -- true >"$WORK/engine-rw.out" &&
+	grep -qx "$root:$root:rw" "$WORK/engine-rw.out" &&
+	grep -qx "$WORK:$WORK" "$WORK/engine-rw.out" &&
+	grep -qx -- "-t" "$WORK/engine-rw.out" &&
+	! grep -qx "$root:$root:ro" "$WORK/engine-rw.out" &&
+	make -n -C .. container >"$WORK/container.out" &&
+	grep -Fq "testing/container/run.sh -i -v \"$root\" -- bash" \
+		"$WORK/container.out"
+'
+
 	test_expect_success 'test-vm summary records failed test names' '
 	grep -q "print_test_summary" vm/run.sh &&
 	grep -q "exit \"\$FINAL_STATUS\"" vm/run.sh &&

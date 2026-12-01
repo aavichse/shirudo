@@ -148,9 +148,9 @@ signed config image.
        ``--dry-run`` plan
    * - ``t1007-test-vm-cli``
      - Test VM scripts: kernel artifact selection, host dependencies, arm64
-       boot settings, the bundle stamp, the build container, serve mode,
-       node mode only for a core or edge node of the end-to-end tier,
-       whose vTPM keys the builder helper creates before boot, the
+       boot settings, the bundle stamp, the build container and
+       ``make container``, serve mode, node mode only for a core or edge
+       node of the end-to-end tier, whose vTPM keys the builder helper creates before boot, the
        operator VM's role and its signing key
    * - ``t1009-upatch-isa``
      - The upatch build compiles for BPF instruction set v4, and a

@@ -51,10 +51,20 @@ export prefix exec_prefix bindir libexecdir sharedir libdir mandir completionsdi
        systemdunitdir udevrulesdir dracutmodulesdir SHIRUDO_TARGET_PKG_CONFIG_PATH \
        SHIRUDO_TARGET_STATIC_LIBDIR
 
-.PHONY: all help target target-deps target-deps-clean shirudo-target target-config shirudo-build quote-check quote-check-deps docs bpf-deps install install-target install-operator clean distclean config tests proofs proofs-cbmc proofs-lean4 sparse tags cscope
+.PHONY: all help container target target-deps target-deps-clean shirudo-target target-config shirudo-build quote-check quote-check-deps docs bpf-deps install install-target install-operator clean distclean config tests proofs proofs-cbmc proofs-lean4 sparse tags cscope
 
 all: config
 	+$(Q)$(MAKE) -f Makefile.shirudo PROFILE=operator CONFIG_MK=config.mk all
+
+# make container opens a shell in the build image of testing/container,
+# Ubuntu 26.04 with OpenSSL 3.5, tpm2-tss 4 and clang 23, for a host whose
+# distribution is older; make run in it builds as on the host, in the
+# checkout, which is mounted writable at its own path. The BTF the build
+# reads is the pinned CI kernel's, fetched once.
+container:
+	$(Q)[ -s artifacts/bpf-next-kernel-debs/vmlinux.btf ] || \
+		testing/vm/kernel-artifact.sh fetch
+	$(Q)cd "$(CURDIR)" && testing/container/run.sh -i -v "$(CURDIR)" -- bash
 
 target-deps:
 ifeq ($(TARGET_DEPS_PREBUILT),1)
@@ -88,6 +98,7 @@ help:
 	@printf '%s\n' \
 	  'shirudo make targets:' \
 	  '  Build: make, make target, make target-deps, make bpf-deps, make install' \
+	  '  Build in a container: make container (a shell in the build image)' \
 	  '  Operator tools: make shirudo-build, make quote-check' \
 	  '  Local stack: make stack-up, make oci, make telemetry, make vm, make vm-enroll, make vm-sbom, make shields, make xtop, make stack-down' \
 	  '  Checks: make sparse' \

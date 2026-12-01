@@ -644,7 +644,8 @@ toolchain and what it puts into a guest links against the guest's
 libraries. The image builds from :src:`testing/container/Containerfile` on
 first use, with network access, and is tagged ``shirudo-build:<hash>``
 by its inputs; :src:`testing/container/run.sh` builds it and runs a
-command in it. The container builds from a copy of the files git sees in
+command in it. ``make container`` opens a shell in it,
+as :ref:`dev-container` shows. The container builds from a copy of the files git sees in
 the checkout, tracked and untracked but not ignored, so uncommitted
 changes are in the bundle and the host's own build is left alone. It
 keeps the static target dependencies it builds under

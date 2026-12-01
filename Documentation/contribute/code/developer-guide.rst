@@ -105,6 +105,48 @@ does:
 
    $ sudo -E env PATH="$PATH" LD_LIBRARY_PATH="$LD_LIBRARY_PATH" make tests
 
+.. _dev-container:
+
+Build in the container
+----------------------
+
+On a distribution older than Ubuntu 26.04 or Fedora 43, build in the
+container the test VM bundle builds in instead of installing OpenSSL,
+tpm2-tss and clang 23 on the host. It needs ``podman`` or ``docker``,
+and network access the first time, when
+:src:`testing/container/run.sh` builds the image from
+:src:`testing/container/Containerfile`.
+
+1. Open a shell in the container:
+
+   .. code-block:: console
+
+      $ make container
+
+   ``CONTAINER`` names another engine than the first of ``podman`` and
+   ``docker`` on ``PATH``.
+
+2. Build in that shell as on the host, as often as you like:
+
+   .. code-block:: console
+
+      $ make -j"$(nproc)" all shirudo-build
+      $ ./shirudo version
+
+3. Leave the shell with ``exit``, which removes the container.
+
+The container mounts the checkout writable at its own path and runs as
+you, so the build lands in the checkout as one on the host does. The
+binaries link against the container's libraries: run them in the
+container, or build the static ``shirudo-target`` with ``make target``.
+``config.mk`` then records the container's libraries; run
+``make distclean`` before you build on the host again.
+
+``make container`` fetches the pinned CI kernel artifact once with
+:src:`testing/vm/kernel-artifact.sh`, and the build uses its BTF. A file
+``BPF_VMLINUX_BTF`` or ``BPF_VMLINUX_H`` names must be in the checkout,
+as the container sees nothing else of the host.
+
 .. _dev-vmlinux:
 
 Select the kernel BTF
